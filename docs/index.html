@@ -1,0 +1,994 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>裁了么 - 打工人的牛马搭子</title>
+    <meta
+      name="description"
+      content="裁了么是打工人的牛马搭子：记录上下班时间线，留存本地打卡流水，匿名查看今日裁气，并估算 N+1 进度。"
+    />
+    <meta name="theme-color" content="#f6f7f9" />
+    <meta property="og:title" content="裁了么 - 打工人的牛马搭子" />
+    <meta
+      property="og:description"
+      content="每天帮你记住几点到、几点走，也让你匿名看看今天裁气怎么样。"
+    />
+    <meta property="og:type" content="website" />
+    <style>
+      :root {
+        --bg: #f5f6f8;
+        --bg-soft: #eef1f5;
+        --surface: #ffffff;
+        --ink: #101827;
+        --muted: #667085;
+        --faint: #98a2b3;
+        --line: #e4e7ec;
+        --line-strong: #d0d5dd;
+        --green: #16a66a;
+        --green-soft: #eaf8f1;
+        --orange: #f97316;
+        --orange-soft: #fff2e8;
+        --blue: #2563eb;
+        --shadow: 0 28px 80px rgba(16, 24, 40, 0.11);
+        --radius-xl: 38px;
+        --radius-lg: 28px;
+        --radius-md: 20px;
+        color-scheme: light;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display",
+          "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+          sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        background:
+          radial-gradient(circle at 12% 8%, rgba(22, 166, 106, 0.09), transparent 30%),
+          radial-gradient(circle at 88% 4%, rgba(249, 115, 22, 0.09), transparent 28%),
+          linear-gradient(180deg, #f7f8fa 0%, var(--bg) 42%, #ffffff 100%);
+        color: var(--ink);
+        letter-spacing: 0;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      img {
+        display: block;
+        max-width: 100%;
+      }
+
+      .site {
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      .nav {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        border-bottom: 1px solid rgba(228, 231, 236, 0.72);
+        background: rgba(245, 246, 248, 0.82);
+        backdrop-filter: blur(22px);
+      }
+
+      .nav-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: min(1120px, calc(100% - 40px));
+        min-height: 72px;
+        margin: 0 auto;
+        gap: 24px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 18px;
+        font-weight: 800;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 38px;
+        height: 38px;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        background: var(--surface);
+        box-shadow: 0 10px 24px rgba(16, 24, 40, 0.07);
+      }
+
+      .brand-mark svg {
+        width: 21px;
+        height: 21px;
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 26px;
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .nav-links a:hover {
+        color: var(--ink);
+      }
+
+      .nav-cta {
+        display: inline-flex;
+        align-items: center;
+        min-height: 42px;
+        padding: 0 18px;
+        border-radius: 999px;
+        background: var(--ink);
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 800;
+        box-shadow: 0 14px 28px rgba(16, 24, 40, 0.15);
+      }
+
+      .section {
+        width: min(1120px, calc(100% - 40px));
+        margin: 0 auto;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 0.92fr) minmax(420px, 1.08fr);
+        align-items: center;
+        gap: 54px;
+        min-height: min(860px, calc(100vh - 72px));
+        padding: 72px 0 56px;
+      }
+
+      .hero-copy h1 {
+        max-width: 620px;
+        margin: 0;
+        color: var(--ink);
+        font-size: clamp(56px, 8vw, 104px);
+        font-weight: 900;
+        letter-spacing: 0;
+        line-height: 0.95;
+      }
+
+      .hero-copy,
+      .showcase-copy,
+      .privacy-main,
+      .privacy-note {
+        min-width: 0;
+      }
+
+      .hero-copy .lead {
+        max-width: 560px;
+        margin: 28px 0 0;
+        color: #344054;
+        font-size: clamp(20px, 2.2vw, 28px);
+        font-weight: 750;
+        line-height: 1.32;
+      }
+
+      .hero-copy .body {
+        max-width: 560px;
+        margin: 18px 0 0;
+        color: var(--muted);
+        font-size: 17px;
+        font-weight: 550;
+        line-height: 1.72;
+      }
+
+      .body-mobile {
+        display: none;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-top: 34px;
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 54px;
+        padding: 0 22px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--surface);
+        color: var(--ink);
+        font-size: 15px;
+        font-weight: 850;
+        box-shadow: 0 12px 30px rgba(16, 24, 40, 0.07);
+      }
+
+      .button.primary {
+        border-color: var(--ink);
+        background: var(--ink);
+        color: #ffffff;
+      }
+
+      .mobile-break {
+        display: none;
+      }
+
+      .hero-trust {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        max-width: 520px;
+        margin-top: 34px;
+      }
+
+      .trust-item {
+        min-height: 82px;
+        padding: 15px 16px;
+        border: 1px solid rgba(228, 231, 236, 0.9);
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.76);
+      }
+
+      .trust-item strong {
+        display: block;
+        font-size: 21px;
+        font-weight: 900;
+      }
+
+      .trust-item span {
+        display: block;
+        margin-top: 5px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 750;
+      }
+
+      .device-stage {
+        position: relative;
+        display: grid;
+        min-height: 680px;
+        place-items: center;
+      }
+
+      .device-halo {
+        position: absolute;
+        inset: 8% -6% 5% 8%;
+        border: 1px solid rgba(208, 213, 221, 0.65);
+        border-radius: 48px;
+        background:
+          linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.34)),
+          radial-gradient(circle at 18% 16%, rgba(22, 166, 106, 0.1), transparent 34%),
+          radial-gradient(circle at 78% 16%, rgba(249, 115, 22, 0.09), transparent 34%);
+        box-shadow: var(--shadow);
+      }
+
+      .phone-grid {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 220px));
+        gap: 22px;
+        transform: rotate(-3deg);
+      }
+
+      .phone {
+        position: relative;
+        overflow: hidden;
+        aspect-ratio: 1242 / 2688;
+        border: 9px solid #111827;
+        border-radius: 36px;
+        background: #111827;
+        box-shadow: 0 26px 48px rgba(16, 24, 40, 0.24);
+      }
+
+      .phone:nth-child(2),
+      .phone:nth-child(4) {
+        transform: translateY(54px);
+      }
+
+      .phone img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 27px;
+      }
+
+      .signal-card {
+        position: absolute;
+        right: 14px;
+        bottom: 58px;
+        width: min(280px, 46%);
+        padding: 18px;
+        border: 1px solid rgba(228, 231, 236, 0.9);
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.88);
+        box-shadow: 0 22px 44px rgba(16, 24, 40, 0.16);
+        backdrop-filter: blur(18px);
+      }
+
+      .signal-card strong {
+        display: block;
+        font-size: 36px;
+        font-weight: 950;
+        color: var(--green);
+        line-height: 1;
+      }
+
+      .signal-card span {
+        display: block;
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      .intro {
+        display: grid;
+        grid-template-columns: 0.82fr 1.18fr;
+        gap: 46px;
+        align-items: start;
+        padding: 80px 0 26px;
+      }
+
+      .section-kicker {
+        margin: 0;
+        color: var(--green);
+        font-size: 13px;
+        font-weight: 900;
+      }
+
+      .intro h2,
+      .privacy h2,
+      .download h2 {
+        margin: 10px 0 0;
+        color: var(--ink);
+        font-size: clamp(34px, 4vw, 58px);
+        font-weight: 950;
+        letter-spacing: 0;
+        line-height: 1.05;
+      }
+
+      .intro p,
+      .privacy p,
+      .download p {
+        margin: 18px 0 0;
+        color: var(--muted);
+        font-size: 17px;
+        font-weight: 550;
+        line-height: 1.72;
+      }
+
+      .feature-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .feature-card {
+        min-height: 210px;
+        padding: 24px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+        box-shadow: 0 18px 54px rgba(16, 24, 40, 0.06);
+      }
+
+      .icon-box {
+        display: grid;
+        width: 48px;
+        height: 48px;
+        place-items: center;
+        border-radius: 16px;
+        background: var(--green-soft);
+        color: var(--green);
+      }
+
+      .feature-card:nth-child(2) .icon-box,
+      .feature-card:nth-child(4) .icon-box {
+        background: var(--orange-soft);
+        color: var(--orange);
+      }
+
+      .feature-card svg {
+        width: 23px;
+        height: 23px;
+      }
+
+      .feature-card h3 {
+        margin: 18px 0 0;
+        font-size: 22px;
+        font-weight: 900;
+      }
+
+      .feature-card p {
+        margin: 10px 0 0;
+        color: var(--muted);
+        font-size: 15px;
+        font-weight: 560;
+        line-height: 1.65;
+      }
+
+      .showcase {
+        padding: 72px 0 42px;
+      }
+
+      .showcase-panel {
+        display: grid;
+        grid-template-columns: 0.95fr 1.05fr;
+        gap: 40px;
+        align-items: center;
+        padding: clamp(26px, 5vw, 54px);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-xl);
+        background:
+          linear-gradient(135deg, #ffffff 0%, #ffffff 46%, #f7f8fa 100%);
+        box-shadow: var(--shadow);
+      }
+
+      .showcase-copy h2 {
+        margin: 0;
+        font-size: clamp(34px, 4vw, 56px);
+        font-weight: 950;
+        line-height: 1.05;
+      }
+
+      .showcase-copy p {
+        margin: 18px 0 0;
+        color: var(--muted);
+        font-size: 17px;
+        font-weight: 550;
+        line-height: 1.72;
+      }
+
+      .steps {
+        display: grid;
+        gap: 12px;
+        margin-top: 26px;
+      }
+
+      .step {
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.72);
+      }
+
+      .step-number {
+        display: grid;
+        flex: 0 0 auto;
+        width: 30px;
+        height: 30px;
+        place-items: center;
+        border-radius: 999px;
+        background: var(--ink);
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 900;
+      }
+
+      .step strong {
+        display: block;
+        font-size: 15px;
+        font-weight: 900;
+      }
+
+      .step span {
+        display: block;
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 650;
+        line-height: 1.45;
+      }
+
+      .wide-phone {
+        width: min(390px, 100%);
+        margin: 0 auto;
+        padding: 10px;
+        border-radius: 42px;
+        background: #111827;
+        box-shadow: 0 32px 70px rgba(16, 24, 40, 0.28);
+      }
+
+      .wide-phone img {
+        border-radius: 32px;
+      }
+
+      .privacy {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px;
+        padding: 50px 0 42px;
+      }
+
+      .privacy-main,
+      .privacy-note {
+        border: 1px solid var(--line);
+        border-radius: var(--radius-xl);
+        background: var(--surface);
+        box-shadow: 0 18px 54px rgba(16, 24, 40, 0.06);
+      }
+
+      .privacy-main {
+        padding: clamp(28px, 5vw, 52px);
+      }
+
+      .privacy-note {
+        display: grid;
+        align-content: center;
+        gap: 18px;
+        padding: clamp(24px, 4vw, 40px);
+      }
+
+      .privacy-row {
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+      }
+
+      .privacy-row svg {
+        flex: 0 0 auto;
+        width: 25px;
+        height: 25px;
+        color: var(--green);
+      }
+
+      .privacy-row strong {
+        display: block;
+        font-size: 17px;
+        font-weight: 900;
+      }
+
+      .privacy-row span {
+        display: block;
+        margin-top: 5px;
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.55;
+      }
+
+      .download {
+        padding: 54px 0 96px;
+      }
+
+      .download-panel {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 28px;
+        align-items: center;
+        padding: clamp(30px, 5vw, 56px);
+        border-radius: var(--radius-xl);
+        background: var(--ink);
+        color: #ffffff;
+        box-shadow: 0 34px 80px rgba(16, 24, 40, 0.2);
+      }
+
+      .download h2,
+      .download p {
+        color: inherit;
+      }
+
+      .download p {
+        max-width: 620px;
+        color: rgba(255, 255, 255, 0.68);
+      }
+
+      .download .button {
+        border-color: rgba(255, 255, 255, 0.18);
+        background: #ffffff;
+        color: var(--ink);
+        box-shadow: none;
+      }
+
+      .footer {
+        border-top: 1px solid var(--line);
+        background: #ffffff;
+      }
+
+      .footer-inner {
+        display: flex;
+        justify-content: space-between;
+        gap: 18px;
+        width: min(1120px, calc(100% - 40px));
+        margin: 0 auto;
+        padding: 28px 0;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 650;
+      }
+
+      @media (max-width: 980px) {
+        .nav-links {
+          display: none;
+        }
+
+        .hero,
+        .intro,
+        .showcase-panel,
+        .privacy,
+        .download-panel {
+          grid-template-columns: 1fr;
+        }
+
+        .hero {
+          gap: 34px;
+          padding-top: 54px;
+        }
+
+        .device-stage {
+          min-height: auto;
+          padding: 26px 0 18px;
+        }
+
+        .device-halo {
+          inset: 0;
+        }
+
+        .phone-grid {
+          grid-template-columns: repeat(2, minmax(0, 180px));
+          transform: none;
+        }
+
+        .signal-card {
+          right: 24px;
+          bottom: 24px;
+        }
+      }
+
+      @media (max-width: 680px) {
+        .nav-inner,
+        .section,
+        .footer-inner {
+          width: min(100% - 28px, 1120px);
+        }
+
+        .nav-cta {
+          display: none;
+        }
+
+        .hero {
+          min-height: auto;
+          padding: 42px 0 34px;
+        }
+
+        .hero-trust {
+          gap: 10px;
+        }
+
+        .hero-copy h1 {
+          font-size: 64px;
+        }
+
+        .hero-copy .lead {
+          font-size: 21px;
+          line-height: 1.36;
+        }
+
+        .hero-copy .body {
+          font-size: 15px;
+          line-height: 1.68;
+        }
+
+        .hero-copy .body {
+          display: none;
+        }
+
+        .body-mobile {
+          display: block;
+          margin: 18px 0 0;
+          color: var(--muted);
+          font-size: 15px;
+          font-weight: 650;
+          line-height: 1.68;
+          overflow-wrap: anywhere;
+          word-break: break-all;
+        }
+
+        .hero-copy .lead,
+        .hero-copy .body {
+          max-width: 100%;
+          line-break: loose;
+          overflow-wrap: anywhere;
+          word-break: break-all;
+        }
+
+        h1,
+        h2,
+        h3,
+        p,
+        .feature-card,
+        .step,
+        .privacy-row,
+        .download-panel {
+          min-width: 0;
+          max-width: 100%;
+          overflow-wrap: anywhere;
+          word-break: break-all;
+        }
+
+        .mobile-break {
+          display: block;
+        }
+
+        .hero-trust,
+        .feature-list {
+          grid-template-columns: 1fr;
+        }
+
+        .phone-grid {
+          grid-template-columns: repeat(2, minmax(0, 142px));
+          gap: 14px;
+        }
+
+        .phone {
+          border-width: 7px;
+          border-radius: 28px;
+        }
+
+        .phone img {
+          border-radius: 21px;
+        }
+
+        .phone:nth-child(2),
+        .phone:nth-child(4) {
+          transform: translateY(28px);
+        }
+
+        .signal-card {
+          display: none;
+        }
+
+        .intro,
+        .showcase,
+        .privacy,
+        .download {
+          padding-top: 42px;
+        }
+
+        .showcase-panel,
+        .privacy-main,
+        .privacy-note,
+        .download-panel {
+          border-radius: 28px;
+        }
+
+        .footer-inner {
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="site">
+      <header class="nav">
+        <div class="nav-inner">
+          <a class="brand" href="#top" aria-label="裁了么首页">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M5 11.4 10.2 17 20 6"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+            <span>裁了么</span>
+          </a>
+          <nav class="nav-links" aria-label="页面导航">
+            <a href="#features">功能</a>
+            <a href="#records">打卡</a>
+            <a href="#privacy">隐私</a>
+            <a href="#download">TestFlight</a>
+          </nav>
+          <a class="nav-cta" href="#download">加入 TestFlight</a>
+        </div>
+      </header>
+
+      <main id="top">
+        <section class="section hero" aria-labelledby="hero-title">
+          <div class="hero-copy">
+            <h1 id="hero-title">裁了么</h1>
+            <p class="lead">打工人的牛马搭子，<br class="mobile-break" />替你记住每一次到岗和离岗。</p>
+            <p class="body">
+              当风险真的来临，别只靠记忆复盘。<br class="mobile-break" />裁了么帮你保留自己的上下班时间线，也能匿名看看今天裁气。
+            </p>
+            <p class="body-mobile">
+              到岗、离岗、裁气、N+1，<br />都放进一个安静的小工具。<br />位置记录只留在本机。
+            </p>
+            <div class="hero-actions">
+              <a class="button primary" href="#download">加入 TestFlight</a>
+              <a class="button" href="#features">查看功能</a>
+            </div>
+            <div class="hero-trust" aria-label="产品特点">
+              <div class="trust-item">
+                <strong>留痕</strong>
+                <span>上下班时间线</span>
+              </div>
+              <div class="trust-item">
+                <strong>本地</strong>
+                <span>位置只在手机里</span>
+              </div>
+              <div class="trust-item">
+                <strong>裁气</strong>
+                <span>匿名看趋势</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="device-stage" aria-label="裁了么 App 截图预览">
+            <div class="device-halo"></div>
+            <div class="phone-grid">
+              <figure class="phone">
+                <img src="assets/screenshots/01-home-vote.png" alt="裁了么今日裁气和匿名投票页面" />
+              </figure>
+              <figure class="phone">
+                <img src="assets/screenshots/02-punch-nplusone.png" alt="裁了么公司位置打卡和 N+1 页面" />
+              </figure>
+              <figure class="phone">
+                <img src="assets/screenshots/03-records-list.png" alt="裁了么本地打卡记录页面" />
+              </figure>
+              <figure class="phone">
+                <img src="assets/screenshots/04-mine-settings.png" alt="裁了么我的设置页面" />
+              </figure>
+            </div>
+            <div class="signal-card" aria-hidden="true">
+              <strong>12.8%</strong>
+              <span>示例裁气比例 · 匿名样本</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="section intro" id="features" aria-labelledby="features-title">
+          <div>
+            <p class="section-kicker">核心功能</p>
+            <h2 id="features-title">真正重要的，<br class="mobile-break" />是你自己的<br class="mobile-break" />时间线。</h2>
+            <p>
+              互联网的风向你控制不了，<br class="mobile-break" />但几点到、几点走，<br class="mobile-break" />你可以自己留一份。
+            </p>
+          </div>
+          <div class="feature-list">
+            <article class="feature-card">
+              <div class="icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M4 15.5 9 10.5l3.5 3.5L20 6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M5 20h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+                </svg>
+              </div>
+              <h3>上下班留痕</h3>
+              <p>上班、下班各记一笔，<br class="mobile-break" />形成自己的时间线。</p>
+            </article>
+            <article class="feature-card">
+              <div class="icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M12 21s7-5.3 7-12A7 7 0 0 0 5 9c0 6.7 7 12 7 12Z" stroke="currentColor" stroke-width="2.2" />
+                  <path d="M12 11.5a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8Z" stroke="currentColor" stroke-width="2.2" />
+                </svg>
+              </div>
+              <h3>到离岗提醒</h3>
+              <p>到达或离开公司附近时提醒打卡，<br class="mobile-break" />少靠脑子硬记。</p>
+            </article>
+            <article class="feature-card">
+              <div class="icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M7 3v4M17 3v4M4.5 9h15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+                  <path d="M6.5 5h11A2.5 2.5 0 0 1 20 7.5v10A2.5 2.5 0 0 1 17.5 20h-11A2.5 2.5 0 0 1 4 17.5v-10A2.5 2.5 0 0 1 6.5 5Z" stroke="currentColor" stroke-width="2.2" />
+                </svg>
+              </div>
+              <h3>裁气雷达</h3>
+              <p>匿名看看今天多少人投票，<br class="mobile-break" />心里有个环境温度。</p>
+            </article>
+            <article class="feature-card">
+              <div class="icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M8 4h7l4 4v12H8V4Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" />
+                  <path d="M5 8v12h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+                  <path d="M14.5 4.5V8H18" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" />
+                </svg>
+              </div>
+              <h3>N+1 心里有数</h3>
+              <p>按入职日期估算当前 N，<br class="mobile-break" />别到关键时刻才翻日历。</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="section showcase" id="records" aria-labelledby="records-title">
+          <div class="showcase-panel">
+            <div class="showcase-copy">
+              <h2 id="records-title">真有那一天，别只剩模糊记忆。</h2>
+              <p>
+                裁了么不是律师，也不替你判断输赢。它只是每天帮你把到岗、离岗和本地流水记清楚，让你面对劳动风险时，多一份自己的时间线。
+              </p>
+              <div class="steps">
+                <div class="step">
+                  <span class="step-number">1</span>
+                  <span><strong>设定公司位置</strong><span>支持使用当前位置，也可以手动修改提醒半径。</span></span>
+                </div>
+                <div class="step">
+                  <span class="step-number">2</span>
+                  <span><strong>到离岗提醒打卡</strong><span>基于 iOS 地理围栏和本地通知，提醒你及时留痕。</span></span>
+                </div>
+                <div class="step">
+                  <span class="step-number">3</span>
+                  <span><strong>必要时导出记录</strong><span>需要复盘时，可以把本地流水导出自行保存。</span></span>
+                </div>
+              </div>
+            </div>
+            <figure class="wide-phone">
+              <img src="assets/screenshots/02-punch-nplusone.png" alt="公司位置打卡页面" />
+            </figure>
+          </div>
+        </section>
+
+        <section class="section privacy" id="privacy" aria-labelledby="privacy-title">
+          <article class="privacy-main">
+            <p class="section-kicker">隐私边界</p>
+            <h2 id="privacy-title">牛马可以互相取暖，隐私不能拿来冒险。</h2>
+            <p>
+              裁气需要真实样本，但不需要公司名称、个人身份或精确位置。敏感的上下班记录默认留在设备里，云端只用于匿名、低敏的趋势统计。
+            </p>
+          </article>
+          <article class="privacy-note">
+            <div class="privacy-row">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 3 20 6.5v5.7c0 4.6-3.3 7.6-8 8.8-4.7-1.2-8-4.2-8-8.8V6.5L12 3Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" />
+                <path d="m8.7 12.2 2.1 2.1 4.8-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span><strong>公司位置不上传</strong><span>打卡地点、半径和定位精度只保存在本机。</span></span>
+            </div>
+            <div class="privacy-row">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 12h14M12 5v14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+                <path d="M7.5 7.5h9v9h-9z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" />
+              </svg>
+              <span><strong>匿名投票防重复</strong><span>每天一次裁气投票，前台不展示你的身份。</span></span>
+            </div>
+            <div class="privacy-row">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 18V6M9 18v-7M14 18V9M19 18V4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              </svg>
+              <span><strong>只看聚合趋势</strong><span>首页展示比例和参与人数，不做公司榜单。</span></span>
+            </div>
+          </article>
+        </section>
+
+        <section class="section download" id="download" aria-labelledby="download-title">
+          <div class="download-panel">
+            <div>
+              <h2 id="download-title">别等出事那天，才开始找证据。</h2>
+              <p>
+                先把日常上下班记录起来，再顺手看看裁气。当前版本已支持公司位置打卡、匿名裁气、N+1 估算和本地导出。
+              </p>
+            </div>
+            <a class="button" href="https://github.com/Xaxrich/cai-le-me/issues/new?title=%E7%94%B3%E8%AF%B7%E8%A3%81%E4%BA%86%E4%B9%88%20TestFlight%20%E4%BD%93%E9%AA%8C">申请体验</a>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <div class="footer-inner">
+          <span>© 2026 裁了么</span>
+          <span>仅提供个人留痕与匿名趋势参考，不构成法律或职业建议。</span>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>
